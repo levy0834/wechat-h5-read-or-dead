@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>已读装死大赛</title>
+  <meta name="description" content="微信社交压力反应小游戏：1秒决定秒回还是装死。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="top-bar">
+      <h1 class="game-title">已读装死大赛</h1>
+      <p class="subtitle">1 秒决定：秒回，还是继续装死？</p>
+    </header>
+
+    <main class="screen-stack" aria-live="polite">
+      <section class="screen start-screen" id="startScreen">
+        <div class="panel hero-panel">
+          <p class="badge">群聊高危挑战</p>
+          <h2>你能扛住多少条消息轰炸？</h2>
+          <p class="lead">
+            老板、对象、家人、群友轮番轰炸。每条消息只给你一点点时间，
+            选对就加分，选错就社死。
+          </p>
+
+          <div class="high-score-wrap">
+            <span>本地最高分</span>
+            <strong id="bestScoreText">0</strong>
+          </div>
+
+          <button type="button" class="btn btn-primary big" id="startBtn">开始装死</button>
+        </div>
+
+        <div class="panel rules-panel" id="tutorial">
+          <h3>规则速看（3 秒版）</h3>
+          <ul>
+            <li>看消息卡，马上二选一：<strong>秒回</strong> 或 <strong>装死</strong>。</li>
+            <li>判对：加分 + 连击上升 + 对应压力略降。</li>
+            <li>判错：连击清零 + 对应压力猛涨。</li>
+            <li>四条压力任意到 100，立即出局。</li>
+            <li>越往后倒计时越短，模糊消息越多。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="screen game-screen hidden" id="gameScreen">
+        <section class="hud panel">
+          <div class="hud-row">
+            <div class="score-box">
+              <span>分数</span>
+              <strong id="scoreText">0</strong>
+            </div>
+            <div class="combo-box">
+              <span>连击</span>
+              <strong id="comboText">0</strong>
+            </div>
+            <div class="round-box">
+              <span>已处理</span>
+              <strong id="roundText">0</strong>
+            </div>
+          </div>
+
+          <div class="timer-wrap" aria-label="倒计时">
+            <span>倒计时</span>
+            <div class="timer-track">
+              <div class="timer-fill" id="timerFill"></div>
+            </div>
+            <strong id="timerText">1.50s</strong>
+          </div>
+
+          <div class="stress-grid" id="stressGrid">
+            <div class="stress-item" data-meter="boss">
+              <span>老板怒气</span>
+              <div class="stress-track"><div class="stress-fill" id="stressBoss"></div></div>
+              <em id="stressBossText">0</em>
+            </div>
+            <div class="stress-item" data-meter="partner">
+              <span>对象怀疑</span>
+              <div class="stress-track"><div class="stress-fill" id="stressPartner"></div></div>
+              <em id="stressPartnerText">0</em>
+            </div>
+            <div class="stress-item" data-meter="family">
+              <span>家族催命</span>
+              <div class="stress-track"><div class="stress-fill" id="stressFamily"></div></div>
+              <em id="stressFamilyText">0</em>
+            </div>
+            <div class="stress-item" data-meter="group">
+              <span>群聊热度</span>
+              <div class="stress-track"><div class="stress-fill" id="stressGroup"></div></div>
+              <em id="stressGroupText">0</em>
+            </div>
+          </div>
+        </section>
+
+        <section class="message-area">
+          <article class="message-card panel" id="messageCard">
+            <div class="sender-row">
+              <span class="sender-tag" id="senderTag">老板</span>
+              <span class="emotion-tag" id="emotionTag">高压</span>
+            </div>
+            <p class="sender-name" id="senderName">王总</p>
+            <p class="message-text" id="messageText">方案呢？</p>
+            <p class="hint-line" id="hintLine">局势：你闻到了危险气息。</p>
+          </article>
+        </section>
+
+        <section class="action-row">
+          <button type="button" class="btn btn-reply" id="replyBtn">秒回</button>
+          <button type="button" class="btn btn-ignore" id="ignoreBtn">装死</button>
+        </section>
+      </section>
+
+      <section class="screen over-screen hidden" id="overScreen">
+        <div class="panel over-panel">
+          <p class="badge" id="overCause">社死警报拉满</p>
+          <h2 id="finalTitle">你被消息洪流击穿了</h2>
+          <p class="result-line">本局分数：<strong id="finalScore">0</strong></p>
+          <p class="result-line">处理消息：<strong id="finalRounds">0</strong> 条</p>
+          <p class="result-line">最高连击：<strong id="finalCombo">0</strong></p>
+          <p class="result-line">称号：<strong id="finalRank">装死见习生</strong></p>
+
+          <div class="share-box">
+            <label for="shareText">群聊挑战文案</label>
+            <textarea id="shareText" readonly></textarea>
+            <button type="button" class="btn btn-copy" id="copyBtn">复制战绩文案</button>
+            <p class="copy-tip" id="copyTip">复制后发群里，看看谁更会拿捏。</p>
+          </div>
+
+          <div class="over-actions">
+            <button type="button" class="btn btn-primary" id="restartBtn">再来一把</button>
+            <button type="button" class="btn btn-secondary" id="backBtn">返回首页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
